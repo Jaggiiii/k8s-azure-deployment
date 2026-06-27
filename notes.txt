@@ -1,0 +1,77 @@
+| Component          | Real-world meaning                |
+| ------------------ | --------------------------------- |
+| Ingress            | Traffic rules written on paper    |
+| Ingress Controller | Traffic police implementing rules |
+| Service            | Internal receptionist             |
+| Pod                | Actual worker                     |
+
+
+
+
+curl -H "Host: nginx.local" http://localhost
+                    HTTP Request
+                          │
+                          ▼
+                  localhost:80
+                          │
+                          ▼
+           Control Plane Node (hostNetwork=true)
+                          │
+                          ▼
+         NGINX Ingress Controller Pod
+                          │
+          Looks at Host: nginx.local
+                          │
+                          ▼
+               Ingress Resource
+                          │
+                          ▼
+               nginx-service (ClusterIP)
+                          │
+                          ▼
+                 kube-proxy Service
+                          │
+                          ▼
+          One of the 3 nginx Pods
+                          │
+                          ▼
+          Welcome to nginx! page
+
+          Deployment
+      │
+      ▼
+Pods (3 replicas)
+      │
+      ▼
+Service (ClusterIP)
+      │
+      ▼
+Ingress
+      │
+      ▼
+Ingress Controller
+      │
+      ▼
+localhost:80
+
+
+                    Browser / curl
+                           │
+                           ▼
+                  http://nginx.local
+                           │
+                           ▼
+                Ingress Controller
+                           │
+             (matches Host header)
+                           │
+                           ▼
+                    nginx-service
+                           │
+                           ▼
+              ┌──────────┬──────────┬──────────┐
+              ▼          ▼          ▼
+            Pod1       Pod2       Pod3
+
+
+            
